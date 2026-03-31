@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <title>Bill Organizer</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0f0f13;
+            --card: #1a1a22;
+            --card2: #21212c;
+            --border: #2e2e3e;
+            --accent1: #f0c040;
+            --accent2: #5b8cff;
+            --green: #3ddc84;
+            --red: #ff5f6d;
+            --text: #f0f0f5;
+            --muted: #8888aa;
+            --radius: 16px;
+        }
+
+        /* LIGHT THEME for 15th */
+        body.theme-15th {
+            --bg: #f5f5f0;
+            --card: #ffffff;
+            --card2: #ededea;
+            --border: #d0d0c8;
+            --accent1: #c49a00;
+            --accent2: #2a5fd4;
+            --green: #1a9e55;
+            --red: #d93040;
+            --text: #111118;
+            --muted: #666677;
+        }
+
+        body.theme-15th .app-header {
+            background: linear-gradient(135deg, #ffffff 0%, #ededea 100%);
+        }
+
+        body.theme-15th .salary-input-row {
+            background: #f5f5f0;
+        }
+
+        body.theme-15th .add-bill-form input {
+            background: #f5f5f0;
+        }
+
+        body.theme-15th .summary-row {
+            border-bottom-color: #ddddd8;
+        }
+
+        body.theme-15th .bill-item {
+            border-bottom-color: #e8e8e3;
+        }
+
+        /* GCASH SECTION */
+        .gcash-section {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            margin-bottom: 14px;
+            overflow: hidden;
+        }
+
+        .gcash-header {
+            padding: 14px 16px 10px;
+            border-bottom: 1px solid var(--border);
+            font-family: 'Syne', sans-serif;
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .gcash-reset-badge {
+            font-size: 11px;
+            color: var(--muted);
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 400;
+            letter-spacing: 0.2px;
+        }
+
+        .gcash-body {
+            padding: 14px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .gcash-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .gcash-label {
+            font-family: 'Syne', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text);
+            min-width: 60px;
+        }
+
+        .gcash-input-wrap {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0 12px;
+            transition: border-color 0.2s;
+        }
+
+        .gcash-input-wrap:focus-within {
+            border-color: #00b4d8;
+        }
+
+        .gcash-peso {
+            font-family: 'Syne', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            color: #00b4d8;
+        }
+
+        .gcash-input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text);
+            font-family: 'Syne', sans-serif;
+            font-size: 16px;
+            font-weight: 600;
+            padding: 11px 0;
+            outline: none;
+        }
+
+        .gcash-input::placeholder {
+            color: var(--border);
+            font-weight: 400;
+        }
+
+        .gcash-footer {
+            padding: 10px 16px 14px;
+            font-size: 12px;
+            color: var(--muted);
+            text-align: center;
+            font-style: italic;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            min-height: 100vh;
+            padding-bottom: 40px;
+        }
+
+        /* HEADER */
+        .app-header {
+            background: linear-gradient(135deg, #1a1a22 0%, #12121a 100%);
+            border-bottom: 1px solid var(--border);
+            padding: 20px 20px 16px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .app-title {
+            font-family: 'Syne', sans-serif;
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            color: var(--accent1);
+        }
+
+        .app-title span {
+            color: var(--text);
+        }
+
+        /* CUTOFF TABS */
+        .cutoff-tabs {
+            display: flex;
+            gap: 8px;
+            padding: 14px 20px 0;
+            margin-top: 4px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 10px 0;
+            border-radius: 12px;
+            border: 2px solid var(--border);
+            background: var(--card);
+            color: var(--muted);
+            font-family: 'Syne', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            letter-spacing: 0.3px;
+        }
+
+        .tab-btn.active {
+            background: var(--accent1);
+            border-color: var(--accent1);
+            color: #0f0f13;
+        }
+
+        /* MAIN CONTENT */
+        .main {
+            padding: 16px 16px 0;
+        }
+
+        /* BILL GROUP */
+        .bill-group {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            margin-bottom: 14px;
+            overflow: hidden;
+        }
+
+        .group-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 16px 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .group-title {
+            font-family: 'Syne', sans-serif;
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: 0.2px;
+        }
+
+        .group-title.bulacan {
+            color: #f97316;
+        }
+
+        .group-title.ortigas {
+            color: var(--accent2);
+        }
+
+        .group-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+        }
+
+        .bulacan .group-dot {
+            background: #f97316;
+        }
+
+        .ortigas .group-dot {
+            background: var(--accent2);
+        }
+
+        .group-total-badge {
+            font-family: 'Syne', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            background: var(--card2);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 4px 10px;
+            color: var(--accent1);
+        }
+
+        /* BILL ITEMS */
+        .bill-list {
+            padding: 8px 0;
+        }
+
+        .bill-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 16px;
+            border-bottom: 1px solid #1e1e28;
+            transition: background 0.15s;
+        }
+
+        .bill-item:last-child {
+            border-bottom: none;
+        }
+
+        .bill-item.paid {
+            opacity: 0.45;
+        }
+
+        .bill-item.paid .bill-name {
+            text-decoration: line-through;
+        }
+
+        .bill-name {
+            flex: 1;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text);
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .bill-amount {
+            font-family: 'Syne', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text);
+            min-width: 70px;
+            text-align: right;
+        }
+
+        .bill-item.paid .bill-amount {
+            color: var(--green);
+        }
+
+        .action-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            transition: all 0.15s;
+            flex-shrink: 0;
+        }
+
+        .pay-btn {
+            background: rgba(61, 220, 132, 0.12);
+            color: var(--green);
+        }
+
+        .pay-btn:active {
+            background: rgba(61, 220, 132, 0.3);
+        }
+
+        .unpay-btn {
+            background: rgba(255, 95, 109, 0.12);
+            color: var(--red);
+        }
+
+        .unpay-btn:active {
+            background: rgba(255, 95, 109, 0.3);
+        }
+
+        .del-btn {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--muted);
+        }
+
+        .del-btn:active {
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        /* ADD BILL FORM */
+        .add-bill-form {
+            padding: 12px 16px;
+            background: var(--card2);
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .add-bill-form input {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 13px;
+            padding: 9px 12px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .add-bill-form input:focus {
+            border-color: var(--accent1);
+        }
+
+        .add-bill-form input.name-input {
+            flex: 1.4;
+            min-width: 0;
+        }
+
+        .add-bill-form input.amount-input {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .add-bill-form input::placeholder {
+            color: var(--muted);
+        }
+
+        .add-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: var(--accent1);
+            border: none;
+            color: #0f0f13;
+            font-size: 20px;
+            font-weight: 700;
+            cursor: pointer;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.15s;
+        }
+
+        .add-btn:active {
+            opacity: 0.7;
+        }
+
+        /* GROUP FOOTER */
+        .group-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            background: var(--card2);
+            border-top: 1px solid var(--border);
+        }
+
+        .footer-label {
+            font-size: 12px;
+            color: var(--muted);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+
+        .footer-amount {
+            font-family: 'Syne', sans-serif;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--accent1);
+        }
+
+        .footer-amount .paid-label {
+            font-size: 11px;
+            color: var(--green);
+            font-weight: 500;
+            margin-left: 6px;
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        /* GRAND TOTAL + SALARY */
+        .summary-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            margin-bottom: 14px;
+            overflow: hidden;
+        }
+
+        .summary-header {
+            padding: 14px 16px 10px;
+            border-bottom: 1px solid var(--border);
+            font-family: 'Syne', sans-serif;
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 11px 16px;
+            border-bottom: 1px solid #1e1e28;
+            font-size: 14px;
+        }
+
+        .summary-row:last-child {
+            border-bottom: none;
+        }
+
+        .summary-label {
+            color: var(--muted);
+            font-weight: 400;
+        }
+
+        .summary-value {
+            font-family: 'Syne', sans-serif;
+            font-weight: 700;
+            font-size: 15px;
+        }
+
+        .summary-value.bulacan-color {
+            color: #f97316;
+        }
+
+        .summary-value.ortigas-color {
+            color: var(--accent2);
+        }
+
+        .summary-value.grand {
+            color: var(--accent1);
+            font-size: 18px;
+        }
+
+        .summary-value.green {
+            color: var(--green);
+        }
+
+        .summary-value.red {
+            color: var(--red);
+        }
+
+        .summary-divider {
+            height: 1px;
+            background: var(--border);
+            margin: 4px 16px;
+        }
+
+        /* SALARY INPUT */
+        .salary-section {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            margin-bottom: 14px;
+            overflow: hidden;
+        }
+
+        .salary-header {
+            padding: 14px 16px 10px;
+            border-bottom: 1px solid var(--border);
+            font-family: 'Syne', sans-serif;
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .salary-input-wrap {
+            padding: 14px 16px;
+        }
+
+        .salary-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--muted);
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .salary-input-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 0 14px;
+            transition: border-color 0.2s;
+        }
+
+        .salary-input-row:focus-within {
+            border-color: var(--accent1);
+        }
+
+        .peso-sign {
+            font-family: 'Syne', sans-serif;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--accent1);
+        }
+
+        .salary-input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text);
+            font-family: 'Syne', sans-serif;
+            font-size: 20px;
+            font-weight: 700;
+            padding: 14px 0;
+            outline: none;
+        }
+
+        .salary-input::placeholder {
+            color: var(--border);
+        }
+
+        /* RESULT ROWS */
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 16px;
+            border-top: 1px solid var(--border);
+            font-size: 14px;
+        }
+
+        .result-label {
+            color: var(--muted);
+        }
+
+        .result-value {
+            font-family: 'Syne', sans-serif;
+            font-weight: 700;
+            font-size: 15px;
+        }
+
+        .result-final {
+            padding: 14px 16px;
+            border-top: 2px solid var(--accent1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(240, 192, 64, 0.05);
+        }
+
+        .result-final-label {
+            font-family: 'Syne', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--accent1);
+        }
+
+        .result-final-value {
+            font-family: 'Syne', sans-serif;
+            font-size: 22px;
+            font-weight: 800;
+        }
+
+        .empty-state {
+            padding: 20px 16px;
+            text-align: center;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        /* Pill indicator */
+        .cutoff-indicator {
+            font-size: 11px;
+            color: var(--muted);
+            padding: 4px 20px 0;
+            font-weight: 500;
+            letter-spacing: 0.3px;
+        }
+
+        .cutoff-indicator span {
+            color: var(--accent1);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="app-header">
+        <div class="app-title">💸 Bill <span>Organizer</span></div>
+        <div class="cutoff-tabs">
+            <button class="tab-btn active" onclick="switchCutoff('15th')">Every 15th</button>
+            <button class="tab-btn" onclick="switchCutoff('30th')">Every 30th</button>
+        </div>
+        <div class="cutoff-indicator">Viewing: <span id="cutoff-label">Every 15th</span></div>
+    </div>
+
+    <div class="main" id="main-content"></div>
+
+    <script>
+        // ─── STATE ───────────────────────────────────────────────
+        const STORAGE_KEY = 'bill_organizer_v1';
+
+        function loadState() {
+            try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultState(); }
+            catch { return defaultState(); }
+        }
+
+        function defaultState() {
+            return {
+                currentCutoff: '15th',
+                salary: { '15th': '', '30th': '' },
+                bills: {
+                    '15th': { bulacan: [], ortigas: [] },
+                    '30th': { bulacan: [], ortigas: [] }
+                },
+                gcash: {
+                    mami: '',
+                    aya: '',
+                    lastResetMonth: new Date().getMonth() + '-' + new Date().getFullYear()
+                }
+            };
+        }
+
+        function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+        let state = loadState();
+
+        // ─── GCASH MONTHLY RESET ─────────────────────────────────
+        function checkGcashReset() {
+            const now = new Date();
+            const currentMonth = now.getMonth() + '-' + now.getFullYear();
+            if (!state.gcash) state.gcash = { mami: '', aya: '', lastResetMonth: currentMonth };
+            if (state.gcash.lastResetMonth !== currentMonth) {
+                state.gcash.mami = '';
+                state.gcash.aya = '';
+                state.gcash.lastResetMonth = currentMonth;
+                saveState();
+            }
+        }
+        checkGcashReset();
+
+        // ─── HELPERS ─────────────────────────────────────────────
+        function fmt(n) {
+            if (isNaN(n) || n === '' || n === null) return '₱0.00';
+            return '₱' + parseFloat(n).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function groupTotal(bills) {
+            return bills.reduce((s, b) => s + parseFloat(b.amount || 0), 0);
+        }
+
+        function paidTotal(bills) {
+            return bills.filter(b => b.paid).reduce((s, b) => s + parseFloat(b.amount || 0), 0);
+        }
+
+        function unpaidTotal(bills) {
+            return bills.filter(b => !b.paid).reduce((s, b) => s + parseFloat(b.amount || 0), 0);
+        }
+
+        // ─── ACTIONS ─────────────────────────────────────────────
+        function switchCutoff(c) {
+            state.currentCutoff = c;
+            saveState();
+            applyTheme();
+            render();
+        }
+
+        function applyTheme() {
+            if (state.currentCutoff === '15th') {
+                document.body.classList.add('theme-15th');
+            } else {
+                document.body.classList.remove('theme-15th');
+            }
+        }
+
+        function addBill(group, nameVal, amountVal) {
+            const name = nameVal.trim();
+            const amount = parseFloat(amountVal);
+            if (!name || isNaN(amount) || amount <= 0) return false;
+            state.bills[state.currentCutoff][group].push({ id: Date.now(), name, amount, paid: false });
+            saveState();
+            render();
+            return true;
+        }
+
+        function togglePaid(group, id) {
+            const bill = state.bills[state.currentCutoff][group].find(b => b.id === id);
+            if (bill) { bill.paid = !bill.paid; saveState(); render(); }
+        }
+
+        function deleteBill(group, id) {
+            state.bills[state.currentCutoff][group] = state.bills[state.currentCutoff][group].filter(b => b.id !== id);
+            saveState();
+            render();
+        }
+
+        function updateSalary(val) {
+            state.salary[state.currentCutoff] = val;
+            saveState();
+            // Only re-render the summary rows below the input, not the input itself
+            renderSummaryResults();
+        }
+
+        // ─── RENDER ──────────────────────────────────────────────
+        function renderBillGroup(group, label, colorClass) {
+            const bills = state.bills[state.currentCutoff][group];
+            const total = groupTotal(bills);
+            const paid = paidTotal(bills);
+            const unpaid = unpaidTotal(bills);
+
+            const itemsHtml = bills.length === 0
+                ? `<div class="empty-state">No bills yet. Add one below ↓</div>`
+                : bills.map(b => `
+      <div class="bill-item ${b.paid ? 'paid' : ''}" id="item-${b.id}">
+        <span class="bill-name">${escHtml(b.name)}</span>
+        <span class="bill-amount">${fmt(b.amount)}</span>
+        <button class="action-btn ${b.paid ? 'unpay-btn' : 'pay-btn'}"
+          onclick="togglePaid('${group}', ${b.id})" title="${b.paid ? 'Mark Unpaid' : 'Mark Paid'}">
+          ${b.paid ? '✕' : '✓'}
+        </button>
+        <button class="action-btn del-btn" onclick="deleteBill('${group}', ${b.id})" title="Delete">🗑</button>
+      </div>
+    `).join('');
+
+            return `
+    <div class="bill-group">
+      <div class="group-header">
+        <div class="group-title ${colorClass}">
+          <span class="group-dot"></span>${label}
+        </div>
+        <div class="group-total-badge">${fmt(unpaid)}</div>
+      </div>
+      <div class="bill-list">${itemsHtml}</div>
+      <div class="add-bill-form">
+        <input class="name-input" type="text" id="name-${group}" placeholder="Bill name" maxlength="30">
+        <input class="amount-input" type="number" id="amt-${group}" placeholder="Amount" min="0" step="0.01">
+        <button class="add-btn" onclick="handleAdd('${group}')">+</button>
+      </div>
+      <div class="group-footer">
+        <div>
+          <div class="footer-label">Remaining</div>
+        </div>
+        <div class="footer-amount">
+          ${fmt(unpaid)}
+          ${paid > 0 ? `<span class="paid-label">${fmt(paid)} paid</span>` : ''}
+        </div>
+      </div>
+    </div>
+  `;
+        }
+
+        function renderSummary() {
+            const cutoff = state.currentCutoff;
+            const bulacanBills = state.bills[cutoff].bulacan;
+            const ortigasBills = state.bills[cutoff].ortigas;
+
+            const bUnpaid = unpaidTotal(bulacanBills);
+            const oUnpaid = unpaidTotal(ortigasBills);
+            const bTotal = groupTotal(bulacanBills);
+            const oTotal = groupTotal(ortigasBills);
+            const grandUnpaid = bUnpaid + oUnpaid;
+            const grandTotal = bTotal + oTotal;
+
+            const salary = parseFloat(state.salary[cutoff]) || 0;
+            const remaining = salary - grandUnpaid;
+
+            const summaryEl = document.getElementById('summary-section');
+            if (!summaryEl) return;
+
+            const now = new Date();
+            const monthName = now.toLocaleString('en-PH', { month: 'long', year: 'numeric' });
+
+            summaryEl.innerHTML = `
+    <div class="summary-card">
+      <div class="summary-header">📊 Grand Total</div>
+      <div class="summary-row">
+        <span class="summary-label">🟠 Bulacan (unpaid)</span>
+        <span class="summary-value bulacan-color">${fmt(bUnpaid)}</span>
+      </div>
+      <div class="summary-row">
+        <span class="summary-label">🔵 Ortigas (unpaid)</span>
+        <span class="summary-value ortigas-color">${fmt(oUnpaid)}</span>
+      </div>
+      <div class="summary-divider"></div>
+      <div class="summary-row">
+        <span class="summary-label" style="font-weight:600; color: var(--text)">Total Unpaid</span>
+        <span class="summary-value grand">${fmt(grandUnpaid)}</span>
+      </div>
+    </div>
+
+    <div class="salary-section">
+      <div class="salary-header">💼 My Salary</div>
+      <div class="salary-input-wrap">
+        <div class="salary-label">Enter your salary for this cutoff</div>
+        <div class="salary-input-row">
+          <span class="peso-sign">₱</span>
+          <input class="salary-input" type="number" id="salary-input"
+            placeholder="0.00" value="${state.salary[cutoff]}"
+            oninput="updateSalary(this.value)" min="0" step="0.01">
+        </div>
+      </div>
+      <div id="salary-results"></div>
+    </div>
+
+    <div class="gcash-section">
+      <div class="gcash-header">
+        <span>💙 GCash Limit</span>
+        <span class="gcash-reset-badge">Resets monthly · ${monthName}</span>
+      </div>
+      <div class="gcash-body">
+        <div class="gcash-row">
+          <span class="gcash-label">Mami</span>
+          <div class="gcash-input-wrap">
+            <span class="gcash-peso">₱</span>
+            <input class="gcash-input" type="number" id="gcash-mami"
+              placeholder="0.00" value="${state.gcash?.mami || ''}"
+              oninput="updateGcash('mami', this.value)" min="0" step="0.01">
+          </div>
+        </div>
+        <div class="gcash-row">
+          <span class="gcash-label">Aya</span>
+          <div class="gcash-input-wrap">
+            <span class="gcash-peso">₱</span>
+            <input class="gcash-input" type="number" id="gcash-aya"
+              placeholder="0.00" value="${state.gcash?.aya || ''}"
+              oninput="updateGcash('aya', this.value)" min="0" step="0.01">
+          </div>
+        </div>
+      </div>
+      <div class="gcash-footer">Numbers here auto-reset at the start of each month.</div>
+    </div>
+  `;
+            renderSummaryResults();
+        }
+
+        function renderSummaryResults() {
+            const cutoff = state.currentCutoff;
+            const bulacanBills = state.bills[cutoff].bulacan;
+            const ortigasBills = state.bills[cutoff].ortigas;
+            const grandUnpaid = unpaidTotal(bulacanBills) + unpaidTotal(ortigasBills);
+            const salary = parseFloat(state.salary[cutoff]) || 0;
+            const remaining = salary - grandUnpaid;
+
+            const el = document.getElementById('salary-results');
+            if (!el) return;
+
+            el.innerHTML = salary > 0 ? `
+        <div class="result-row">
+          <span class="result-label">Salary</span>
+          <span class="result-value" style="color:var(--text)">${fmt(salary)}</span>
+        </div>
+        <div class="result-row">
+          <span class="result-label">Total Bills (unpaid)</span>
+          <span class="result-value" style="color:var(--red)">− ${fmt(grandUnpaid)}</span>
+        </div>
+        <div class="result-final">
+          <span class="result-final-label">Remaining Balance</span>
+          <span class="result-final-value" style="color:${remaining >= 0 ? 'var(--green)' : 'var(--red)'}">
+            ${fmt(remaining)}
+          </span>
+        </div>
+      ` : '';
+        }
+
+        function updateGcash(person, val) {
+            if (!state.gcash) state.gcash = { mami: '', aya: '', lastResetMonth: '' };
+            state.gcash[person] = val;
+            saveState();
+        }
+
+        function render() {
+            const cutoff = state.currentCutoff;
+
+            // Update tabs
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => {
+                if ((cutoff === '15th' && b.textContent.includes('15th')) ||
+                    (cutoff === '30th' && b.textContent.includes('30th'))) {
+                    b.classList.add('active');
+                }
+            });
+            document.getElementById('cutoff-label').textContent = `Every ${cutoff}`;
+
+            const main = document.getElementById('main-content');
+            main.innerHTML = `
+    ${renderBillGroup('bulacan', 'For Bulacan', 'bulacan')}
+    ${renderBillGroup('ortigas', 'For Ortigas', 'ortigas')}
+    <div id="summary-section"></div>
+  `;
+
+            renderSummary();
+        }
+
+        function handleAdd(group) {
+            const nameEl = document.getElementById(`name-${group}`);
+            const amtEl = document.getElementById(`amt-${group}`);
+            const ok = addBill(group, nameEl.value, amtEl.value);
+            // inputs cleared by re-render, but if validation failed, show shake
+            if (!ok) {
+                [nameEl, amtEl].forEach(el => {
+                    el.style.borderColor = 'var(--red)';
+                    setTimeout(() => el.style.borderColor = '', 1000);
+                });
+            }
+        }
+
+        function escHtml(s) {
+            return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        // ─── ENTER KEY SUPPORT ───────────────────────────────────
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Enter') {
+                const focused = document.activeElement;
+                if (focused && focused.classList.contains('amount-input')) {
+                    const group = focused.id.replace('amt-', '');
+                    handleAdd(group);
+                }
+            }
+        });
+
+        // ─── INIT ────────────────────────────────────────────────
+        applyTheme();
+        render();
+    </script>
+</body>
+
+</html>
